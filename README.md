@@ -1,50 +1,56 @@
 # vs-qt-opencv-01
 
-Qt Widgets + OpenCV 的桌面小工具：**打开图片 / 播放视频 / 开摄像头**，定时抓帧显示，随手拍照保存，并演示人脸检测（Haar 级联）与 HOG 行人检测。
-
-写于 2024 年，属于「把 Qt 界面和 OpenCV 接起来」的练手项目——界面用 Designer 画，逻辑全在一个 Widget 里，结构简单直白。
+基于 Qt Widgets 与 OpenCV 的桌面图像工具：打开图片、播放视频、采集摄像头画面，支持抓帧保存与人脸/行人检测。
 
 ## 功能
 
-| 按钮 | 作用 |
+| 操作 | 说明 |
 |---|---|
-| `open_image` | 打开本地图片，`cv::imread` 读入后转 `QImage` 显示 |
-| `open_video` | 打开视频文件，按 `CAP_PROP_FPS` 定时取帧 |
-| `open_camera` | 打开摄像头，按固定间隔抓帧 |
-| `takepic` | 保存当前帧 |
-| `identify` | 对当前帧做人脸检测，画出矩形框 |
+| 打开图片 | 通过文件对话框选择图片，解码后显示在窗口中 |
+| 打开视频 | 读取视频文件，按文件帧率定时取帧显示 |
+| 打开摄像头 | 调用系统摄像头，周期性抓取画面 |
+| 拍照 | 将当前帧保存为图片文件 |
+| 识别 | 对当前帧执行人脸检测（Haar 级联），可选 HOG 行人检测 |
 
-核心函数：`init()` 初始化定时器与控件、`readFarme()` 取帧并刷新显示、`faceRecongize()` 做检测、`takepic()` 落盘。
+实现要点：`init()` 完成控件与定时器初始化；`readFarme()` 负责取帧与刷新；`faceRecongize()` 执行检测并在画面上绘制结果框。
+
+## 环境要求
+
+- Qt 5.15 或 Qt 6（Widgets 模块）
+- OpenCV 4.x（core、imgproc、objdetect、highgui、videoio）
+- Windows 10 及以上
 
 ## 构建
 
-两条路，仓库里都留着：
+### Visual Studio
 
-**Visual Studio**（`.sln` + `.vcxproj`）
+1. 安装 Qt VS Tools 并配置 Qt 版本
+2. 在工程属性中设置 Qt 与 OpenCV 的包含目录、库目录
+3. 打开 `vs-qt-opencv-01.sln` 编译
 
-1. 装 Qt VS Tools，配置 Qt 版本
-2. 修改工程里的 Qt / OpenCV 包含路径与库目录
-3. 直接编译 `vs-qt-opencv-01.sln`
-
-**qmake**（`.pro` + `.pri`）
+### qmake
 
 ```bash
 qmake vs-qt-opencv-01.pro
-nmake      # 或 make / mingw32-make
+mingw32-make      # 或 nmake / make
 ```
 
-依赖：Qt 5/6 Widgets、OpenCV 4.x（`core`、`imgproc`、`objdetect`、`highgui`、`videoio`）。
+## 目录结构
 
-## 已知问题
+```
+vs-qt-opencv-01.pro / .pri    qmake 工程
+vs-qt-opencv-01.sln / .vcxproj  Visual Studio 工程
+vsqtopencv01.h / .cpp         主窗口与图像处理逻辑
+vsqtopencv01.ui               Qt Designer 界面
+1.xml                         Haar 级联分类器
+```
 
-- 级联文件路径在代码里写死，换机器要改 `1.xml` 的位置。
-- 帧率靠固定定时器，不跟随实际帧率，慢机器上会丢帧。
-- 界面与逻辑没有分层，`vsqtopencv01.cpp` 一个文件 25 KB——这是当时的写法，现在会拆成 `CameraWorker` + `MainWindow`。
+## 已知限制
 
-## 这个仓库的定位
+- 级联文件路径在代码中固定，移动工程目录后需要同步修改。
+- 取帧使用固定间隔定时器，不跟随视频实际帧率；低性能机器上会丢帧。
+- 图像处理逻辑与界面代码未分层，后续维护需要拆分。
 
-练手留档。真正在维护的是 [MeetMind](https://github.com/Ray-Huan/MeetMind)（C++17 / Qt6 / CUDA）。
+## 许可
 
-## License
-
-仓库内未附许可证；如需复用请先开 issue 说明用途。
+仓库未附带许可证文件。复用前请先提交 issue 说明用途。
